@@ -1,0 +1,24 @@
+{% extends 'dashboard/base.html' %}{% load dash %}
+{% block title %}خلافات الفريلانس{% endblock %}
+{% block content %}
+<div class="top"><div><h1 style="margin:0">خلافات الفريلانس</h1>
+  <div class="sub">صاحب المشروع ما وافق على التسليم. اقرا الطرفين وقرّر: الدفع للمستقل أو إرجاع المبلغ (عن طريق ترياق بنك).</div></div></div>
+{% for m in milestones %}
+<div class="card">
+  <div class="top" style="margin-bottom:8px"><div><h2 style="margin:0">{{ m.title }} · <span class="num">{{ m.amount|money }} ل.س</span></h2>
+    <div class="sub">المشروع: {{ m.project.title }}</div></div><span class="pill warn">{{ m.get_status_display }}</span></div>
+  <div class="grid g2">
+    <dl class="kv"><dt>صاحب المشروع</dt><dd>{{ m.project.client.name }} · <span dir="ltr">{{ m.project.client.phone }}</span></dd>
+      <dt>سبب الخلاف</dt><dd class="pre">{{ m.dispute_reason|default:"—" }}</dd>
+      {% if m.revision_note %}<dt>طلب تعديل سابق</dt><dd class="pre">{{ m.revision_note }}</dd>{% endif %}</dl>
+    <dl class="kv"><dt>المستقل</dt><dd>{{ m.project.freelancer.name }} · <span dir="ltr">{{ m.project.freelancer.phone }}</span></dd>
+      <dt>التسليم</dt><dd class="pre">{{ m.delivery_note|default:"—" }}{% if m.delivery_link %}<br><a href="{{ m.delivery_link }}" target="_blank" rel="noopener noreferrer">رابط التسليم</a>{% endif %}</dd>
+      <dt>تاريخ التسليم</dt><dd>{{ m.submitted_at|date:"Y-m-d H:i"|default:"—" }}</dd></dl>
+  </div>
+  <form method="post" class="row" style="margin-top:12px">{% csrf_token %}<input type="hidden" name="id" value="{{ m.id }}">
+    <button class="btn" name="what" value="release" onclick="return confirm('الدفع للمستقل؟ بيصير المبلغ مستحق إلو بعد العمولة.')">الحق مع المستقل: ادفعلو</button>
+    <button class="btn danger" name="what" value="refund" onclick="return confirm('إرجاع المبلغ لصاحب المشروع عن طريق البنك؟')">الحق مع صاحب المشروع: رجّع المبلغ</button>
+  </form>
+</div>
+{% empty %}<div class="card empty">ما في خلافات مفتوحة.</div>{% endfor %}
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'dashboard/base.html' %}{% load dash %}
+{% block title %}إحصائيات ترياق جوب{% endblock %}
+{% block content %}
+<div class="top"><div><h1 style="margin:0">ترياق جوب بالأرقام</h1><div class="sub">لوحة فريق ترياق</div></div></div>
+{% if stats.companies_pending or stats.disputes or stats.payouts_owed or stats.skills_pending %}
+<div class="card" style="border-color:#F3DDB8;background:var(--warn-bg)"><b>شغل عم ينتظرك:</b>
+  <div class="row" style="margin-top:6px">
+  {% if stats.companies_pending %}<a class="btn ghost sm" href="{% url 'dash:staff_companies' %}">{{ stats.companies_pending }} شركة بانتظار التوثيق</a>{% endif %}
+  {% if stats.disputes %}<a class="btn ghost sm" href="{% url 'dash:staff_disputes' %}">{{ stats.disputes }} خلاف فريلانس</a>{% endif %}
+  {% if stats.payouts_owed %}<a class="btn ghost sm" href="{% url 'dash:staff_payouts' %}">{{ stats.payouts_owed }} مستحق للدفع ({{ stats.owed|money }} ل.س)</a>{% endif %}
+  {% if stats.skills_pending %}<a class="btn ghost sm" href="{% url 'dash:staff_skills' %}">{{ stats.skills_pending }} مهارة جديدة</a>{% endif %}
+  </div></div>
+{% endif %}
+<h3>الناس</h3>
+<div class="grid g4" style="margin-bottom:18px">
+  <div class="stat"><div class="n">{{ stats.users|money }}</div><div class="l">حساب ({{ stats.users_week }} هالأسبوع)</div></div>
+  <div class="stat"><div class="n">{{ stats.seekers|money }}</div><div class="l">عم يدوّروا على شغل</div></div>
+  <div class="stat"><div class="n">{{ stats.pros|money }}</div><div class="l">حرفي</div></div>
+  <div class="stat"><div class="n">{{ stats.freelancers|money }}</div><div class="l">مستقل</div></div>
+</div>
+<h3>الوظائف والحِرف</h3>
+<div class="grid g4" style="margin-bottom:18px">
+  <div class="stat"><div class="n">{{ stats.companies|money }}</div><div class="l">شركة ({{ stats.companies_pending }} بانتظار التوثيق)</div></div>
+  <div class="stat"><div class="n">{{ stats.jobs_open|money }}</div><div class="l">وظيفة منشورة</div></div>
+  <div class="stat"><div class="n">{{ stats.apps|money }}</div><div class="l">طلب توظيف ({{ stats.apps_week }} هالأسبوع)</div></div>
+  <div class="stat"><div class="n">{{ stats.hired|money }}</div><div class="l">توظّفوا</div></div>
+  <div class="stat"><div class="n">{{ stats.requests_open|money }}</div><div class="l">طلب حرفي مفتوح</div></div>
+  <div class="stat"><div class="n">{{ stats.requests_done|money }}</div><div class="l">شغلة حرفي خلصت</div></div>
+</div>
+<h3>الفريلانس والمال (ل.س)</h3>
+<div class="grid g4" style="margin-bottom:18px">
+  <div class="stat"><div class="n">{{ stats.projects_open }} / {{ stats.projects_active }}</div><div class="l">مشروع مفتوح / قيد التنفيذ</div></div>
+  <div class="stat"><div class="n">{{ stats.held|money }}</div><div class="l">محجوز بالضمان (ترياق بنك)</div></div>
+  <div class="stat {% if stats.owed %}alert{% endif %}"><div class="n">{{ stats.owed|money }}</div><div class="l">مستحق للمستقلين</div></div>
+  <div class="stat"><div class="n">{{ stats.paid|money }}</div><div class="l">اندفع للمستقلين</div></div>
+  <div class="stat"><div class="n">{{ stats.fees|money }}</div><div class="l">عمولة ترياق ({{ fee_percent }}%)</div></div>
+</div>
+<div class="card"><div class="top" style="margin-bottom:4px"><h3 style="margin:0">آخر أسبوعين</h3>
+  <div class="legend"><span><i style="background:var(--emerald)"></i>حسابات جديدة</span><span><i style="background:var(--jobs)"></i>طلبات توظيف</span></div></div>
+  <div class="bars">{% for d in days %}<div class="d" title="{{ d.day|date:'Y-m-d' }}: {{ d.users }} حساب، {{ d.apps }} طلب">
+    <div class="pair"><div class="b u" style="height:{{ d.u_h }}%"></div><div class="b a" style="height:{{ d.a_h }}%"></div></div>
+    <div class="lbl">{{ d.day|date:"j/n" }}</div></div>{% endfor %}</div>
+</div>
+{% endblock %}

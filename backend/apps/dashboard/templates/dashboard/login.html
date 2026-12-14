@@ -1,0 +1,20 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تسجيل الدخول · ترياق جوب</title>
+<link rel="icon" href="{% static 'dashboard/mark.png' %}">
+<link rel="stylesheet" href="{% static 'dashboard/dash.css' %}"></head>
+<body><div class="auth"><div class="card">
+  <div class="logo"><img src="{% static 'dashboard/mark.png' %}" alt=""><div><h2 style="margin:0">ترياق جوب</h2>
+    <div class="muted small">لوحة الشركات وفريق ترياق</div></div></div>
+  <form method="post">{% csrf_token %}
+    {% for e in form.non_field_errors %}<div class="errors" style="margin-bottom:10px">{{ e }}</div>{% endfor %}
+    {% with f=form.phone %}{% include 'dashboard/_field.html' %}{% endwith %}
+    {% with f=form.password %}{% include 'dashboard/_field.html' %}{% endwith %}
+    <button class="btn" style="width:100%;justify-content:center;padding:10px">دخول</button>
+  </form>
+  <p class="muted small" style="margin:14px 0 0">نفس حسابك بتطبيق ترياق جوب. ما عندك حساب؟ سجّل من التطبيق.</p>
+  {% if demo %}<div class="demo"><b>نسخة تجريبية:</b><br>
+    شركة: <span dir="ltr">0999000007</span> · فريق ترياق: <span dir="ltr">0999000001</span><br>
+    كلمة السر لكل الحسابات: <span dir="ltr">Demo12345</span></div>{% endif %}
+</div></div></body></html>

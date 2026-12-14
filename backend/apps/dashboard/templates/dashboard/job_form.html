@@ -1,0 +1,25 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}{% if job.pk %}تعديل وظيفة{% else %}وظيفة جديدة{% endif %}{% endblock %}
+{% block content %}
+<div class="top"><div><h1>{% if job.pk %}تعديل: {{ job.title }}{% else %}وظيفة جديدة{% endif %}</h1>
+  <div class="sub">{{ company.name }}{% if job.pk %} · <span class="pill">{{ job.get_status_display }}</span>{% endif %}</div></div></div>
+<form method="post" class="card">{% csrf_token %}
+  {% for e in form.non_field_errors %}<div class="errors">{{ e }}</div>{% endfor %}
+  {% with f=form.title %}{% include 'dashboard/_field.html' %}{% endwith %}
+  <div class="cols">
+    {% for f in form %}{% if f.name in 'category city employment_type workplace level salary_min salary_max currency deadline' %}{% include 'dashboard/_field.html' %}{% endif %}{% endfor %}
+  </div>
+  {% with f=form.description %}{% include 'dashboard/_field.html' %}{% endwith %}
+  {% with f=form.requirements %}{% include 'dashboard/_field.html' %}{% endwith %}
+  {% with f=form.skills_text %}{% include 'dashboard/_field.html' %}{% endwith %}
+  <div class="row">
+    {% if job.status != 'open' %}<button class="btn" name="publish" value="1">حفظ ونشر</button>
+    <button class="btn ghost">حفظ كمسودة</button>{% else %}<button class="btn">حفظ</button>{% endif %}
+    <a class="btn ghost" href="{% if job.pk %}{% url 'dash:applicants' company.id job.id %}{% else %}{% url 'dash:company' company.id %}{% endif %}">رجوع</a>
+  </div>
+  {% if not job.published_at %}<p class="muted small">أول ما تنشرها بيوصل إشعار للناس اللي عم يدوّروا على شغل بهالمجال وبنفس المحافظة.</p>{% endif %}
+</form>
+{% if job.pk and job.status == 'draft' %}
+<form method="post" action="{% url 'dash:job_action' company.id job.id 'delete' %}" onsubmit="return confirm('أكيد بدك تحذف المسودة؟')">{% csrf_token %}
+  <button class="btn danger sm">حذف المسودة</button></form>{% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}فريق {{ company.name }}{% endblock %}
+{% block content %}
+<div class="top"><div><h1 style="margin:0">فريق {{ company.name }}</h1><div class="sub">المالك بيدير الشركة والفريق، ومسؤول التوظيف بينشر الوظائف وبيتابع الطلبات.</div></div></div>
+<div class="grid g2" style="align-items:start">
+  <div class="card"><table>
+    {% for mem in members %}<tr>
+      <td><div class="person"><span class="avatar">{{ mem.user.name|first }}</span><div><b>{{ mem.user.name }}</b>{% if mem.user_id == user.id %} <span class="muted small">(إنت)</span>{% endif %}
+        <div class="muted small" dir="ltr" style="text-align:right">{{ mem.user.phone }}</div></div></div></td>
+      <td><span class="pill {% if mem.role == 'owner' %}jobs{% else %}muted{% endif %}">{{ mem.get_role_display }}</span></td>
+      <td>{% if m.role == 'owner' or mem.user_id == user.id %}
+        <form class="inline" method="post" action="{% url 'dash:team_remove' company.id mem.id %}" onsubmit="return confirm('أكيد؟')">{% csrf_token %}
+          <button class="btn danger sm">{% if mem.user_id == user.id %}طلوع من الفريق{% else %}شيل{% endif %}</button></form>{% endif %}</td>
+    </tr>{% endfor %}
+  </table></div>
+  {% if m.role == 'owner' %}
+  <form method="post" class="card">{% csrf_token %}<h2>ضيف شخص للفريق</h2>
+    {% for e in form.non_field_errors %}<div class="errors">{{ e }}</div>{% endfor %}
+    {% for f in form %}{% include 'dashboard/_field.html' %}{% endfor %}
+    <button class="btn">إضافة</button>
+    <p class="muted small">لازم يكون عندو حساب بتطبيق ترياق جوب بنفس الرقم.</p>
+  </form>{% endif %}
+</div>
+{% endblock %}

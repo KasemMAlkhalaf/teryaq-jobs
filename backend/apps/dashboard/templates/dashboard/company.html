@@ -1,0 +1,55 @@
+{% extends 'dashboard/base.html' %}{% load dash %}
+{% block title %}{{ company.name }}{% endblock %}
+{% block content %}
+<div class="top">
+  <div class="person">{% if company.logo %}<img class="avatar lg" src="{{ company.logo.url }}" alt="">{% else %}<span class="avatar lg">{{ company.name|first }}</span>{% endif %}
+    <div><h1 style="margin:0">{{ company.name }}{% if company.is_verified %} <span class="verified">✔ موثّقة</span>{% endif %}</h1>
+    <div class="sub">{{ m.get_role_display }}{% if not company.is_verified %} · <span class="pill warn">بانتظار التوثيق من فريق ترياق</span>{% endif %}</div></div></div>
+  <a class="btn" href="{% url 'dash:job_new' company.id %}">+ وظيفة جديدة</a>
+</div>
+<div class="grid g4" style="margin-bottom:16px">
+  <div class="stat"><div class="n">{{ stats.open }}</div><div class="l">وظيفة منشورة</div></div>
+  <div class="stat"><div class="n">{{ stats.apps }}</div><div class="l">طلب توظيف</div></div>
+  <div class="stat {% if stats.new %}alert{% endif %}"><div class="n">{{ stats.new }}</div><div class="l">طلب جديد ما انشاف</div></div>
+  <div class="stat"><div class="n">{{ stats.interview }}</div><div class="l">بمرحلة المقابلة</div></div>
+  <div class="stat"><div class="n">{{ stats.hired }}</div><div class="l">توظّفوا</div></div>
+  <div class="stat"><div class="n">{{ stats.views|money }}</div><div class="l">مشاهدة للوظائف</div></div>
+</div>
+<div class="card">
+  <div class="top" style="margin-bottom:8px"><h2 style="margin:0">الوظائف</h2>
+    <div class="tabs" style="margin:0"><a href="?" class="{% if not status %}on{% endif %}">الكل</a>
+      {% for v, l in statuses %}<a href="?status={{ v }}" class="{% if status == v %}on{% endif %}">{{ l }}</a>{% endfor %}</div></div>
+  {% if jobs %}
+  <table>
+    <tr><th>الوظيفة</th><th>الحالة</th><th class="hide-sm">الراتب</th><th>الطلبات</th><th class="hide-sm">نشرت</th><th></th></tr>
+    {% for j in jobs %}
+    <tr>
+      <td><a href="{% url 'dash:applicants' company.id j.id %}"><b>{{ j.title }}</b></a>
+        <div class="muted small">{{ j.get_employment_type_display }} · {{ j.get_workplace_display }}{% if j.city %} · {{ j.city.name }}{% endif %}</div></td>
+      <td><span class="pill {{ j.status|tone }}">{{ j.get_status_display }}</span></td>
+      <td class="hide-sm num small">{{ j|salary }}</td>
+      <td class="num">{{ j.apps }}{% if j.new_apps %} <span class="pill info">{{ j.new_apps }} جديد</span>{% endif %}</td>
+      <td class="hide-sm small muted">{{ j.published_at|ago|default:"—" }}</td>
+      <td><div class="row">
+        <a class="btn ghost sm" href="{% url 'dash:job_edit' company.id j.id %}">تعديل</a>
+        {% if j.status != 'open' %}<form class="inline" method="post" action="{% url 'dash:job_action' company.id j.id 'publish' %}">{% csrf_token %}<button class="btn sm">نشر</button></form>
+        {% else %}<form class="inline" method="post" action="{% url 'dash:job_action' company.id j.id 'close' %}">{% csrf_token %}<button class="btn ghost sm">تسكير</button></form>{% endif %}
+      </div></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% include 'dashboard/_pager.html' with pg=jobs %}
+  {% else %}<div class="empty">ما في وظائف{% if status %} بهالحالة{% endif %}. <a href="{% url 'dash:job_new' company.id %}">انشر أول وظيفة</a></div>{% endif %}
+</div>
+{% if recent %}
+<div class="card"><h2>آخر الطلبات</h2>
+  <table>{% for a in recent %}
+    <tr><td><div class="person"><span class="avatar">{{ a.applicant.name|first }}</span><div>
+      <a href="{% url 'dash:application' company.id a.id %}"><b>{{ a.applicant.name }}</b></a>
+      <div class="muted small">{{ a.applicant.profile.headline|default:"" }}</div></div></div></td>
+      <td class="small">{{ a.job.title }}</td>
+      <td><span class="pill {{ a.status|tone }}">{{ a.get_status_display }}</span></td>
+      <td class="small muted hide-sm">{{ a.created_at|ago }}</td></tr>
+  {% endfor %}</table></div>
+{% endif %}
+{% endblock %}

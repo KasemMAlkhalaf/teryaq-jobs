@@ -1,0 +1,42 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}لوحة التحكم{% endblock %} · ترياق جوب</title>
+<link rel="icon" href="{% static 'dashboard/mark.png' %}">
+<link rel="stylesheet" href="{% static 'dashboard/dash.css' %}">
+</head>
+<body>
+<div class="layout">
+  <aside class="side">
+    <a class="brand" href="{% url 'dash:home' %}"><img src="{% static 'dashboard/mark_white.png' %}" alt="">
+      <span>ترياق جوب<small>لوحة التحكم</small></span></a>
+    {% if my_companies %}<div class="group">شركاتي</div>{% endif %}
+    {% for mc in my_companies %}
+      <a class="nav {% if company and company.id == mc.company_id %}on{% endif %}" href="{% url 'dash:company' mc.company_id %}">{{ mc.company.name }}</a>
+      {% if company and company.id == mc.company_id %}
+        <a class="nav {% if tab == 'jobs' %}on{% endif %}" href="{% url 'dash:company' mc.company_id %}" style="padding-right:26px">· الوظائف والطلبات</a>
+        <a class="nav {% if tab == 'team' %}on{% endif %}" href="{% url 'dash:team' mc.company_id %}" style="padding-right:26px">· الفريق</a>
+        {% if mc.role == 'owner' %}<a class="nav {% if tab == 'edit' %}on{% endif %}" href="{% url 'dash:company_edit' mc.company_id %}" style="padding-right:26px">· معلومات الشركة</a>{% endif %}
+      {% endif %}
+    {% endfor %}
+    <a class="nav" href="{% url 'dash:company_new' %}">+ شركة جديدة</a>
+    {% if user.is_staff %}
+      <div class="group">فريق ترياق</div>
+      <a class="nav {% if stab == 'home' %}on{% endif %}" href="{% url 'dash:staff' %}">الإحصائيات</a>
+      <a class="nav {% if stab == 'companies' %}on{% endif %}" href="{% url 'dash:staff_companies' %}">توثيق الشركات {% if waiting.companies %}<span class="badge">{{ waiting.companies }}</span>{% endif %}</a>
+      <a class="nav {% if stab == 'skills' %}on{% endif %}" href="{% url 'dash:staff_skills' %}">المهارات الجديدة {% if waiting.skills %}<span class="badge">{{ waiting.skills }}</span>{% endif %}</a>
+      <a class="nav {% if stab == 'disputes' %}on{% endif %}" href="{% url 'dash:staff_disputes' %}">خلافات الفريلانس {% if waiting.disputes %}<span class="badge">{{ waiting.disputes }}</span>{% endif %}</a>
+      <a class="nav {% if stab == 'payouts' %}on{% endif %}" href="{% url 'dash:staff_payouts' %}">مستحقات المستقلين {% if waiting.payouts %}<span class="badge">{{ waiting.payouts }}</span>{% endif %}</a>
+      <a class="nav" href="/admin/">إدارة Django</a>
+    {% endif %}
+    <div class="who">{{ user.name }}<br><span dir="ltr">{{ user.phone }}</span><br>
+      <form method="post" action="{% url 'dash:logout' %}" class="inline">{% csrf_token %}<button>طلوع</button></form></div>
+  </aside>
+  <main>
+    {% if messages %}<ul class="msgs">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

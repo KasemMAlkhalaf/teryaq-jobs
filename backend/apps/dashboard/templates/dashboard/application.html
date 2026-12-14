@@ -1,0 +1,40 @@
+{% extends 'dashboard/base.html' %}{% load dash %}
+{% block title %}{{ app.applicant.name }}{% endblock %}
+{% block content %}
+<div class="top"><div class="sub"><a href="{% url 'dash:applicants' company.id job.id %}">← {{ job.title }}</a></div></div>
+<div class="grid g2" style="align-items:start">
+  <div>
+    <div class="card">
+      <div class="person" style="margin-bottom:12px">{% if profile.photo %}<img class="avatar lg" src="{{ profile.photo.url }}" alt="">{% else %}<span class="avatar lg">{{ app.applicant.name|first }}</span>{% endif %}
+        <div><h1 style="margin:0">{{ app.applicant.name }}</h1><div class="muted">{{ profile.headline }}</div></div></div>
+      <dl class="kv">
+        <dt>الموبايل</dt><dd dir="ltr" style="text-align:right"><a href="tel:{{ app.applicant.phone }}">{{ app.applicant.phone }}</a></dd>
+        {% if profile.city %}<dt>المدينة</dt><dd>{{ profile.city.governorate.name }} — {{ profile.city.name }}</dd>{% endif %}
+        <dt>قدّم</dt><dd>{{ app.created_at|date:"Y-m-d H:i" }}</dd>
+      </dl>
+      {% if profile.bio %}<p class="pre">{{ profile.bio }}</p>{% endif %}
+      {% if skills %}<div class="chips">{% for s in skills %}<span class="chip">{{ s.name }}</span>{% endfor %}</div>{% endif %}
+    </div>
+    {% if app.cover_letter %}<div class="card"><h3>رسالة التقديم</h3><p class="pre" style="margin:0">{{ app.cover_letter }}</p></div>{% endif %}
+    <div class="card"><h3>الخبرات</h3>
+      {% for e in experiences %}<div style="margin-bottom:10px"><b>{{ e.title }}</b> · {{ e.company_name }}
+        <div class="muted small">{{ e.start_date|date:"Y-m" }} — {% if e.end_date %}{{ e.end_date|date:"Y-m" }}{% else %}لهلق{% endif %}{% if e.city %} · {{ e.city.name }}{% endif %}</div>
+        {% if e.description %}<div class="small pre">{{ e.description }}</div>{% endif %}</div>
+      {% empty %}<div class="muted small">ما ضاف خبرات.</div>{% endfor %}
+    </div>
+    <div class="card"><h3>الدراسة</h3>
+      {% for e in educations %}<div style="margin-bottom:8px"><b>{{ e.get_degree_display }}{% if e.field %} — {{ e.field }}{% endif %}</b>
+        <div class="muted small">{{ e.school }}{% if e.start_year %} · {{ e.start_year }}{% endif %}{% if e.end_year %}–{{ e.end_year }}{% endif %}</div></div>
+      {% empty %}<div class="muted small">ما ضاف دراسة.</div>{% endfor %}
+    </div>
+  </div>
+  <form method="post" class="card">{% csrf_token %}
+    <h2>حالة الطلب <span class="pill {{ app.status|tone }}">{{ app.get_status_display }}</span></h2>
+    {% if app.status == 'withdrawn' %}<p class="muted">المتقدّم سحب طلبو.</p>{% endif %}
+    {% for e in form.non_field_errors %}<div class="errors">{{ e }}</div>{% endfor %}
+    {% for f in form %}{% include 'dashboard/_field.html' %}{% endfor %}
+    <button class="btn">حفظ</button>
+    <p class="muted small">لما تغيّر الحالة بيوصل للمتقدّم إشعار مع رسالتك. الملاحظة الداخلية ما بيشوفها غير فريقك.</p>
+  </form>
+</div>
+{% endblock %}

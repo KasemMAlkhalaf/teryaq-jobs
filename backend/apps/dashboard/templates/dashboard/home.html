@@ -1,0 +1,20 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}الرئيسية{% endblock %}
+{% block content %}
+<div class="top"><div><h1>أهلين {{ user.name }}</h1><div class="sub">اختار الشركة اللي بدك تديرها.</div></div>
+  <a class="btn" href="{% url 'dash:company_new' %}">+ شركة جديدة</a></div>
+{% if memberships %}
+<div class="grid g4">
+  {% for m in memberships %}
+  <a class="card" href="{% url 'dash:company' m.company_id %}" style="margin:0">
+    <div class="person">{% if m.company.logo %}<img class="avatar" src="{{ m.company.logo.url }}" alt="">{% else %}<span class="avatar">{{ m.company.name|first }}</span>{% endif %}
+      <div><b style="color:var(--text)">{{ m.company.name }}</b>{% if m.company.is_verified %} <span class="verified">✔</span>{% endif %}
+      <div class="muted small">{{ m.get_role_display }}{% if m.company.city %} · {{ m.company.city.name }}{% endif %}</div></div></div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card empty">ما عندك شركات لسا. أنشئ شركة لتنشر وظائف، أو اطلب من مالك شركة يضيفك لفريقها برقم موبايلك.</div>
+{% endif %}
+{% if user.is_staff %}<p><a class="btn ghost" href="{% url 'dash:staff' %}">لوحة فريق ترياق ←</a></p>{% endif %}
+{% endblock %}

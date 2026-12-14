@@ -1,0 +1,16 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}المهارات الجديدة{% endblock %}
+{% block content %}
+<div class="top"><div><h1 style="margin:0">مهارات ضافها المستخدمون</h1>
+  <div class="sub">ما بتطلع بالاقتراحات لحتى تنعتمد. المحذوفة بتنشال من الملفات والوظائف اللي كانت فيها.</div></div></div>
+<form method="post" class="card">{% csrf_token %}
+  {% if skills %}
+  <div class="row" style="margin-bottom:10px"><button class="btn sm" name="what" value="approve">اعتماد المختارة</button>
+    <button class="btn danger sm" name="what" value="delete" onclick="return confirm('حذف المختارة؟')">حذف المختارة</button>
+    <label class="small"><input type="checkbox" onclick="document.querySelectorAll('input[name=ids]').forEach(c=>c.checked=this.checked)"> اختيار الكل</label></div>
+  <table><tr><th></th><th>المهارة</th><th>عدد الاستخدام</th></tr>
+  {% for s in skills %}<tr><td style="width:30px"><input type="checkbox" name="ids" value="{{ s.id }}"></td><td>{{ s.name }}</td><td class="num">{{ s.uses }}</td></tr>{% endfor %}</table>
+  {% include 'dashboard/_pager.html' with pg=skills %}
+  {% else %}<div class="empty">ما في مهارات عم تنتظر.</div>{% endif %}
+</form>
+{% endblock %}

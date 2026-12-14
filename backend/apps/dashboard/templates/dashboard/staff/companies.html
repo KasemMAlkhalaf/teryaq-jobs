@@ -1,0 +1,26 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}توثيق الشركات{% endblock %}
+{% block content %}
+<div class="top"><h1 style="margin:0">الشركات</h1>
+  <form method="get" class="row"><input type="hidden" name="show" value="{{ show }}"><input type="search" name="q" value="{{ q }}" placeholder="اسم أو رقم المنشئ" style="width:220px"><button class="btn ghost sm">بحث</button></form></div>
+<div class="tabs">
+  <a href="?show=pending" class="{% if show == 'pending' %}on{% endif %}">بانتظار التوثيق</a>
+  <a href="?show=verified" class="{% if show == 'verified' %}on{% endif %}">موثّقة</a>
+  <a href="?show=suspended" class="{% if show == 'suspended' %}on{% endif %}">موقوفة</a>
+  <a href="?show=all" class="{% if show == 'all' %}on{% endif %}">الكل</a></div>
+<div class="card">{% if companies %}<table>
+  <tr><th>الشركة</th><th class="hide-sm">أنشأها</th><th>وظائف / فريق</th><th class="hide-sm">تاريخ</th><th></th></tr>
+  {% for c in companies %}<tr>
+    <td><b>{{ c.name }}</b>{% if c.is_verified %} <span class="verified">✔</span>{% endif %}{% if not c.is_active %} <span class="pill bad">موقوفة</span>{% endif %}
+      <div class="muted small">{{ c.category.name|default:"" }}{% if c.city %} · {{ c.city.name }}{% endif %}{% if c.phone %} · <span dir="ltr">{{ c.phone }}</span>{% endif %}{% if c.website %} · <a href="{{ c.website }}" target="_blank" rel="noopener">الموقع</a>{% endif %}</div></td>
+    <td class="hide-sm small">{{ c.created_by.name|default:"—" }}<div class="muted" dir="ltr" style="text-align:right">{{ c.created_by.phone }}</div></td>
+    <td class="num">{{ c.n_jobs }} / {{ c.n_members }}</td>
+    <td class="hide-sm small muted">{{ c.created_at|date:"Y-m-d" }}</td>
+    <td><form method="post" class="row">{% csrf_token %}<input type="hidden" name="id" value="{{ c.id }}">
+      {% if c.is_active %}{% if c.is_verified %}<button class="btn ghost sm" name="what" value="unverify">شيل التوثيق</button>{% else %}<button class="btn sm" name="what" value="verify">توثيق</button>{% endif %}
+      <button class="btn danger sm" name="what" value="suspend" onclick="return confirm('إيقاف الشركة بيسكّر كل وظائفها. أكيد؟')">إيقاف</button>
+      {% else %}<button class="btn ghost sm" name="what" value="restore">إرجاع</button>{% endif %}</form></td>
+  </tr>{% endfor %}</table>
+  {% include 'dashboard/_pager.html' with pg=companies %}
+  {% else %}<div class="empty">ما في شركات هون.</div>{% endif %}</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'dashboard/base.html' %}{% load dash %}
+{% block title %}مستحقات المستقلين{% endblock %}
+{% block content %}
+<div class="top"><div><h1 style="margin:0">مستحقات المستقلين</h1>
+  <div class="sub">ترياق بنك ما فيه تحويل تلقائي من حساب التاجر لمحفظة شخص. حوّل المبلغ من حساب ترياق جوب بالبنك لرقم المستقل، وبعدين سجّل مرجع التحويل هون.</div></div></div>
+<div class="tabs"><a href="?show=owed" class="{% if show != 'paid' %}on{% endif %}">مستحقة</a><a href="?show=paid" class="{% if show == 'paid' %}on{% endif %}">مدفوعة</a>
+  <span class="muted small" style="align-self:center">المجموع: <b class="num">{{ total|money }} ل.س</b></span></div>
+<div class="card">{% if payouts %}<table>
+  <tr><th>المستقل</th><th class="hide-sm">المرحلة</th><th>المبلغ</th><th class="hide-sm">العمولة</th><th>الصافي</th><th></th></tr>
+  {% for p in payouts %}<tr>
+    <td><b>{{ p.freelancer.name }}</b><div class="small" dir="ltr" style="text-align:right">{{ p.freelancer.phone }}</div></td>
+    <td class="hide-sm small">{{ p.milestone.title }}<div class="muted">{{ p.milestone.project.title }}</div></td>
+    <td class="num">{{ p.gross|money }}</td><td class="num hide-sm muted">{{ p.fee|money }}</td>
+    <td class="num"><b>{{ p.net|money }}</b></td>
+    <td>{% if p.status == 'owed' %}<form method="post" class="row">{% csrf_token %}<input type="hidden" name="id" value="{{ p.id }}">
+        <input type="text" name="reference" placeholder="مرجع التحويل" required maxlength="80" style="width:150px" dir="ltr"><button class="btn sm">اندفع</button></form>
+      {% else %}<span class="pill ok">مدفوع</span><div class="small muted">{{ p.reference }} · {{ p.paid_at|date:"Y-m-d" }}{% if p.paid_by %} · {{ p.paid_by.name }}{% endif %}</div>{% endif %}</td>
+  </tr>{% endfor %}</table>
+  {% include 'dashboard/_pager.html' with pg=payouts %}
+  {% else %}<div class="empty">ما في شي هون.</div>{% endif %}</div>
+{% endblock %}

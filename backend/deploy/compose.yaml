@@ -1,0 +1,28 @@
+# Public demo: jobs.kasemalkhalaf.org. Joins the Teryaq stack's network so
+# its Caddy (service "web") can proxy to this container as "jobs".
+#   cd /opt/jobs && docker compose -f deploy/compose.yaml up -d --build
+name: teryaq-jobs
+
+services:
+  jobs:
+    build: ..
+    image: teryaq-jobs
+    container_name: jobs
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      JOBS_WEBROOT: /app/webroot
+    volumes:
+      - jobs_data:/data
+    networks: [teryaq]
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  jobs_data:
+
+networks:
+  teryaq:
+    name: teryaq-demo_default
+    external: true
